@@ -83,7 +83,7 @@ describe('Project CRUD & Role Management Integration Tests', () => {
     });
 
     const p1 = await ownerAgent.post('/api/v1/projects').send({ name: 'Alpha API', key: 'ALP' });
-    await ownerAgent.post('/api/v1/projects').send({ name: 'Beta Web', key: 'BET' });
+    const p2 = await ownerAgent.post('/api/v1/projects').send({ name: 'Beta Web', key: 'BET' });
     await ownerAgent
       .patch(`/api/v1/projects/${p1.body.data.project.id}`)
       .send({ status: PROJECT_STATUSES.ARCHIVED });
@@ -100,6 +100,26 @@ describe('Project CRUD & Role Management Integration Tests', () => {
 
     const adminList = await adminAgent.get('/api/v1/projects');
     expect(adminList.body.data.projects).toHaveLength(2);
+
+    const sortedByName = await ownerAgent.get('/api/v1/projects?sort=name_asc');
+    expect(sortedByName.body.data.projects.map((p) => p.key)).toEqual(['ALP', 'BET']);
+
+    // Create an issue in active Beta Web and verify real issueStats on detail
+    const issueRes = await ownerAgent
+      .post(`/api/v1/projects/${p2.body.data.project.id}/issues`)
+      .send({ title: 'Track real stats', status: 'in_progress' });
+    expect(issueRes.status).toBe(201);
+
+    const p2Detail = await ownerAgent.get(`/api/v1/projects/${p2.body.data.project.id}`);
+    expect(p2Detail.status).toBe(200);
+    expect(p2Detail.body.data.project.issueStats).toEqual({
+      total: 1,
+      todo: 0,
+      inProgress: 1,
+      inReview: 0,
+      done: 0,
+      open: 1,
+    });
   });
 
   test('enforces owner, lead, member, and non-member permissions across project and member endpoints', async () => {

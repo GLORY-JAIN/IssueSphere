@@ -39,3 +39,9 @@ export const getInitials = (name = '') => {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
+
+export const isIssueOverdue = (issue) => {
+  if (!issue?.dueDate || issue.status === 'done') return false;
+  const due = new Date(issue.dueDate);
+  return !Number.isNaN(due.getTime()) && due.getTime() < Date.now();
+};

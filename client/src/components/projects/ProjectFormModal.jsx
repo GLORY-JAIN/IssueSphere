@@ -3,6 +3,7 @@ import { Modal } from '../common/Modal';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
 import { Button } from '../common/Button';
+import { AlertBanner } from '../common/AlertBanner';
 import { PROJECT_STATUSES } from '../../utils/constants';
 import { getErrorMessage, getFieldErrors } from '../../utils/formatters';
 
@@ -94,11 +95,7 @@ export const ProjectFormModal = ({ isOpen, onClose, onSubmit, initialProject = n
       title={isEditing ? 'Edit project' : 'Create new project'}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-        {serverError && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
+        <AlertBanner tone="error" message={serverError} />
 
         <Input
           name="name"
@@ -110,19 +107,27 @@ export const ProjectFormModal = ({ isOpen, onClose, onSubmit, initialProject = n
         />
 
         {!isEditing && (
-          <Input
-            name="key"
-            label="Project key"
-            placeholder="e.g. ISS"
-            maxLength={6}
-            value={form.key}
-            onChange={handleChange}
-            error={fieldErrors.key}
-          />
+          <div className="space-y-1">
+            <Input
+              name="key"
+              label="Project key"
+              placeholder="e.g. ISS"
+              maxLength={6}
+              value={form.key}
+              onChange={handleChange}
+              error={fieldErrors.key}
+            />
+            <p className="text-xs text-[var(--text-muted)]">
+              2–6 uppercase characters used as prefix for issue IDs (e.g. ISS-1).
+            </p>
+          </div>
         )}
 
-        <div className="space-y-1">
-          <label htmlFor="project-description" className="block text-sm font-medium text-slate-700">
+        <div className="space-y-1.5">
+          <label
+            htmlFor="project-description"
+            className="block text-sm font-medium text-[var(--text-primary)]"
+          >
             Description
           </label>
           <textarea
@@ -132,10 +137,10 @@ export const ProjectFormModal = ({ isOpen, onClose, onSubmit, initialProject = n
             placeholder="Brief overview of goals and scope"
             value={form.description}
             onChange={handleChange}
-            className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="block w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
           />
           {fieldErrors.description && (
-            <p className="text-xs text-red-600">{fieldErrors.description}</p>
+            <p className="text-xs text-rose-500 dark:text-rose-400">{fieldErrors.description}</p>
           )}
         </div>
 
