@@ -6,6 +6,8 @@ import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../App';
 import { authApi } from '../api/auth.api';
 import { dashboardApi } from '../api/dashboard.api';
+import { analyticsApi } from '../api/analytics.api';
+import { activityApi } from '../api/activity.api';
 
 vi.mock('../api/auth.api', () => ({
   authApi: {
@@ -19,6 +21,18 @@ vi.mock('../api/auth.api', () => ({
 vi.mock('../api/dashboard.api', () => ({
   dashboardApi: {
     getSummary: vi.fn(),
+  },
+}));
+
+vi.mock('../api/analytics.api', () => ({
+  analyticsApi: {
+    getOverview: vi.fn(),
+  },
+}));
+
+vi.mock('../api/activity.api', () => ({
+  activityApi: {
+    getRecentActivity: vi.fn(),
   },
 }));
 
@@ -51,6 +65,13 @@ describe('Frontend Authentication Workflows', () => {
       overdueIssues: [],
       projectStats: [],
     });
+    analyticsApi.getOverview.mockResolvedValue({
+      health: { overallScore: null, overallStatus: 'insufficient_data', projects: [] },
+      workload: { threshold: 5, averageOpen: 0, overloadedCount: 0, unassigned: { openCount: 0 }, members: [] },
+      weeklyProductivity: { days: [], totalCreated: 0, totalResolved: 0, netChange: 0, hasActivity: false },
+      insights: { mode: 'rule_based', label: 'Rule-based Insights', items: [] },
+    });
+    activityApi.getRecentActivity.mockResolvedValue([]);
   });
 
   it('redirects unauthenticated users from protected /dashboard to /login', async () => {

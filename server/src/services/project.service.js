@@ -1,6 +1,8 @@
 const Project = require('../models/Project');
 const Issue = require('../models/Issue');
 const User = require('../models/User');
+const { ActivityLog } = require('../models/ActivityLog');
+const { recordActivity } = require('./activity.service');
 const ApiError = require('../utils/ApiError');
 const { ISSUE_STATUSES, PROJECT_ROLES } = require('../utils/constants');
 const {
@@ -130,6 +132,15 @@ const createProject = async ({ name, key, description = '' }, currentUser) => {
   });
 
   await project.populate(POPULATE_FIELDS);
+
+  await recordActivity({
+    project: project._id,
+    actor: currentUser._id,
+    action: 'project.created',
+    summary: `Created project ${project.key} (${project.name})`,
+    metadata: { key: project.key, name: project.name },
+  });
+
   return serializeSingleProjectWithStats(project, currentUser);
 };
 
@@ -192,6 +203,21 @@ const updateProject = async (projectId, updates, currentUser) => {
 
   await project.save();
   await project.populate(POPULATE_FIELDS);
+
+  if (
+    updates.name !== undefined ||
+    updates.description !== undefined ||
+    updates.status !== undefined
+  ) {
+    await recordActivity({
+      project: project._id,
+      actor: currentUser._id,
+      action: 'project.updated',
+      summary: `Updated project ${project.key} (${project.name})`,
+      metadata: { status: project.status },
+    });
+  }
+
   return serializeSingleProjectWithStats(project, currentUser);
 };
 
@@ -202,6 +228,7 @@ const deleteProject = async (projectId, currentUser) => {
   }
 
   await Issue.deleteMany({ project: project._id });
+  await ActivityLog.deleteMany({ project: project._id });
   await project.deleteOne();
 };
 
@@ -228,13 +255,23 @@ const addProjectMember = async (projectId, { userId, email, role }, currentUser)
     throw new ApiError(409, 'User is already a member of this project');
   }
 
+  const assignedRole = role || PROJECT_ROLES.MEMBER;
   project.members.push({
     user: targetUser._id,
-    role: role || PROJECT_ROLES.MEMBER,
+    role: assignedRole,
   });
 
   await project.save();
   await project.populate(POPULATE_FIELDS);
+
+  await recordActivity({
+    project: project._id,
+    actor: currentUser._id,
+    action: 'project.member_added',
+    summary: `Added ${targetUser.name} to ${project.key} as ${assignedRole}`,
+    metadata: { memberName: targetUser.name, role: assignedRole },
+  });
+
   return serializeSingleProjectWithStats(project, currentUser);
 };
 
@@ -265,6 +302,9 @@ const removeProjectMember = async (projectId, targetUserId, currentUser) => {
     throw new ApiError(403, 'Project leads cannot remove other leads');
   }
 
+  const removedMemberName =
+    targetMember.user && targetMember.user.name ? targetMember.user.name : 'member';
+
   project.members.splice(memberIndex, 1);
   await project.save();
   await Issue.updateMany(
@@ -272,6 +312,15 @@ const removeProjectMember = async (projectId, targetUserId, currentUser) => {
     { $set: { assignee: null } }
   );
   await project.populate(POPULATE_FIELDS);
+
+  await recordActivity({
+    project: project._id,
+    actor: currentUser._id,
+    action: 'project.member_removed',
+    summary: `Removed ${removedMemberName} from ${project.key}`,
+    metadata: { memberName: removedMemberName },
+  });
+
   return serializeSingleProjectWithStats(project, currentUser);
 };
 
