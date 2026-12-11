@@ -28,6 +28,8 @@ const getProjectRole = (project, user) => {
 
 const isSystemAdmin = (user) => user?.role === SYSTEM_ROLES.ADMIN;
 
+const isProjectMember = (project, userId) => Boolean(getProjectRole(project, userId));
+
 const canReadProject = (project, user) =>
   isSystemAdmin(user) || Boolean(getProjectRole(project, user));
 
@@ -40,11 +42,19 @@ const canManageProject = (project, user) => {
 const canDeleteProject = (project, user) =>
   isSystemAdmin(user) || getProjectRole(project, user) === PROJECT_ROLES.OWNER;
 
+const canDeleteIssue = (project, issue, user) => {
+  if (!project || !issue || !user) return false;
+  if (canManageProject(project, user)) return true;
+  return extractId(issue.reporter) === extractId(user);
+};
+
 module.exports = {
   extractId,
   getProjectRole,
   isSystemAdmin,
+  isProjectMember,
   canReadProject,
   canManageProject,
   canDeleteProject,
+  canDeleteIssue,
 };

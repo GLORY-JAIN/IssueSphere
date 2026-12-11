@@ -6,6 +6,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../App';
 import { authApi } from '../api/auth.api';
 import { projectApi } from '../api/project.api';
+import { issueApi } from '../api/issue.api';
 
 vi.mock('../api/auth.api', () => ({
   authApi: {
@@ -25,6 +26,17 @@ vi.mock('../api/project.api', () => ({
     deleteProject: vi.fn(),
     addMember: vi.fn(),
     removeMember: vi.fn(),
+  },
+}));
+
+vi.mock('../api/issue.api', () => ({
+  issueApi: {
+    getProjectIssues: vi.fn(),
+    createIssue: vi.fn(),
+    getMyIssues: vi.fn(),
+    getIssueById: vi.fn(),
+    updateIssue: vi.fn(),
+    deleteIssue: vi.fn(),
   },
 }));
 
@@ -48,6 +60,10 @@ describe('Frontend Projects & Role Workflows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     authApi.getMe.mockResolvedValue({ user: ownerUser });
+    issueApi.getProjectIssues.mockResolvedValue({
+      issues: [],
+      meta: { page: 1, totalPages: 1, total: 0 },
+    });
   });
 
   it('lists projects and creates a new project via modal', async () => {
@@ -133,7 +149,8 @@ describe('Frontend Projects & Role Workflows', () => {
     await user.type(screen.getByLabelText(/add member by email/i), 'bob@example.com');
     await user.click(screen.getByRole('button', { name: /^add$/i }));
 
-    expect(await screen.findByText('Bob Member')).toBeInTheDocument();
+    expect(await screen.findByText('bob@example.com')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Bob Member' })).toBeInTheDocument();
     expect(projectApi.addMember).toHaveBeenCalledWith('p1', {
       email: 'bob@example.com',
       role: 'member',
