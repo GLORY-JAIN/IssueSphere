@@ -1,5 +1,6 @@
 const express = require('express');
 const projectController = require('../controllers/project.controller');
+const issueController = require('../controllers/issue.controller');
 const validate = require('../middlewares/validate.middleware');
 const { authenticate } = require('../middlewares/auth.middleware');
 const {
@@ -10,6 +11,10 @@ const {
   addMemberSchema,
   removeMemberSchema,
 } = require('../validators/project.validator');
+const {
+  createIssueSchema,
+  listProjectIssuesSchema,
+} = require('../validators/issue.validator');
 
 const router = express.Router();
 
@@ -37,5 +42,10 @@ router.delete(
   validate(removeMemberSchema),
   projectController.removeMember
 );
+
+router
+  .route('/:projectId/issues')
+  .get(validate(listProjectIssuesSchema), issueController.listProjectIssues)
+  .post(validate(createIssueSchema), issueController.createIssue);
 
 module.exports = router;

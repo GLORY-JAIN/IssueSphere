@@ -7,6 +7,8 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { MyIssuesPage } from './pages/MyIssuesPage';
+import { IssueDetailPage } from './pages/IssueDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export const AppRoutes = () => (
@@ -20,6 +22,8 @@ export const AppRoutes = () => (
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+        <Route path="/issues" element={<MyIssuesPage />} />
+        <Route path="/issues/:issueId" element={<IssueDetailPage />} />
       </Route>
     </Route>
 

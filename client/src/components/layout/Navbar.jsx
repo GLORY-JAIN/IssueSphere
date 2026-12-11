@@ -23,6 +23,9 @@ export const Navbar = () => {
           <Link to="/projects" className="hover:text-indigo-600">
             Projects
           </Link>
+          <Link to="/issues" className="hover:text-indigo-600">
+            My Issues
+          </Link>
         </nav>
       </div>
 
