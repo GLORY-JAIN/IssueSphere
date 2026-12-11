@@ -1,17 +1,19 @@
 const TONES = {
-  indigo: 'bg-indigo-50 text-indigo-600',
-  emerald: 'bg-emerald-50 text-emerald-600',
-  amber: 'bg-amber-50 text-amber-600',
-  red: 'bg-red-50 text-red-600',
+  indigo: 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+  emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  red: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
 };
 
 export const StatCard = ({ title, value, subtitle, icon: Icon, tone = 'indigo' }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm transition hover:border-[var(--border-strong)]">
     <div className="flex items-start justify-between gap-3">
       <div>
-        <p className="text-sm font-medium text-slate-500">{title}</p>
-        <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{value}</p>
-        {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
+        <p className="text-sm font-medium text-[var(--text-secondary)]">{title}</p>
+        <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
+          {value}
+        </p>
+        {subtitle && <p className="mt-1 text-xs text-[var(--text-muted)]">{subtitle}</p>}
       </div>
       {Icon && (
         <div

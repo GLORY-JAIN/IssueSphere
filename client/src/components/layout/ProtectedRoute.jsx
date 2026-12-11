@@ -8,7 +8,7 @@ export const ProtectedRoute = () => {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)]">
         <Spinner label="Checking authentication..." />
       </div>
     );

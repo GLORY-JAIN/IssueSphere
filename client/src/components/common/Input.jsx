@@ -14,21 +14,21 @@ export const Input = ({
       id={inputId}
       aria-invalid={Boolean(error)}
       aria-describedby={errorId}
-      className={`block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+      className={`block w-full rounded-xl border bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:outline-none focus:ring-2 ${
         endAdornment ? 'pr-10' : ''
       } ${
         error
-          ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-          : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+          ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/25'
+          : 'border-[var(--border-subtle)] focus:border-violet-500 focus:ring-violet-500/25'
       } ${className}`}
       {...props}
     />
   );
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {label && (
-        <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="block text-sm font-medium text-[var(--text-primary)]">
           {label}
         </label>
       )}
@@ -41,7 +41,7 @@ export const Input = ({
         inputElement
       )}
       {error && (
-        <p id={errorId} className="text-xs text-red-600">
+        <p id={errorId} className="text-xs text-rose-500 dark:text-rose-400">
           {error}
         </p>
       )}
