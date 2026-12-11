@@ -203,6 +203,10 @@ const removeProjectMember = async (projectId, targetUserId, currentUser) => {
 
   project.members.splice(memberIndex, 1);
   await project.save();
+  await Issue.updateMany(
+    { project: project._id, assignee: targetUserId },
+    { $set: { assignee: null } }
+  );
   await project.populate(POPULATE_FIELDS);
   return serializeProject(project, currentUser);
 };

@@ -210,6 +210,11 @@ describe('Issue Management Integration Tests', () => {
     expect((await memberAgent.delete(`/api/v1/issues/${ownerIssueId}`)).status).toBe(403);
     expect((await memberAgent.delete(`/api/v1/issues/${memberIssueId}`)).status).toBe(200);
 
+    // Removing a member automatically unassigns their issues in that project
+    await ownerAgent.delete(`/api/v1/projects/${project.id}/members/${member.id}`);
+    const refreshedIssue = await ownerAgent.get(`/api/v1/issues/${ownerIssueId}`);
+    expect(refreshedIssue.body.data.issue.assignee).toBeNull();
+
     // Lead can delete remaining issue, or cascade delete removes all project issues
     const extraIssue = await leadAgent.post(`/api/v1/projects/${project.id}/issues`).send({
       title: 'Cascade target',
