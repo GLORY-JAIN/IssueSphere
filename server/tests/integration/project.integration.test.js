@@ -196,5 +196,8 @@ describe('Project CRUD & Role Management Integration Tests', () => {
     expect(res.body.data.users).toHaveLength(1);
     expect(res.body.data.users[0].email).toBe('alice.search@example.com');
     expect(res.body.data.users[0].password).toBeUndefined();
+
+    const injectionRes = await agent.get('/api/v1/users?search[$ne]=alice');
+    expect(injectionRes.status).toBe(400);
   });
 });

@@ -128,4 +128,31 @@ describe('Auth API Integration Tests', () => {
     expect(expiredRes.status).toBe(401);
     expect(expiredRes.body.message).toMatch(/expired/i);
   });
+
+  test('CORS allows http://localhost:5173 and http://127.0.0.1:5173 preflight and credentialed requests without wildcards', async () => {
+    const localhostPreflight = await request(app)
+      .options('/api/v1/auth/register')
+      .set('Origin', 'http://localhost:5173')
+      .set('Access-Control-Request-Method', 'POST');
+
+    expect(localhostPreflight.status).toBe(204);
+    expect(localhostPreflight.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(localhostPreflight.headers['access-control-allow-credentials']).toBe('true');
+
+    const loopbackPreflight = await request(app)
+      .options('/api/v1/auth/register')
+      .set('Origin', 'http://127.0.0.1:5173')
+      .set('Access-Control-Request-Method', 'POST');
+
+    expect(loopbackPreflight.status).toBe(204);
+    expect(loopbackPreflight.headers['access-control-allow-origin']).toBe('http://127.0.0.1:5173');
+    expect(loopbackPreflight.headers['access-control-allow-credentials']).toBe('true');
+
+    const disallowedRes = await request(app)
+      .options('/api/v1/auth/register')
+      .set('Origin', 'https://evil.example.com')
+      .set('Access-Control-Request-Method', 'POST');
+
+    expect(disallowedRes.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });
