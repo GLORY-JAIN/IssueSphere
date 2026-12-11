@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Input } from '../components/common/Input';
+import { PasswordInput } from '../components/common/PasswordInput';
 import { Button } from '../components/common/Button';
 import { getErrorMessage, getFieldErrors } from '../utils/formatters';
 
@@ -86,9 +87,8 @@ export const LoginPage = () => {
           error={fieldErrors.email}
         />
 
-        <Input
+        <PasswordInput
           name="password"
-          type="password"
           label="Password"
           placeholder="Enter your password"
           autoComplete="current-password"
