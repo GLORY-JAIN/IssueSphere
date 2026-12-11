@@ -1,38 +1,223 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FolderKanban, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bug,
+  CheckSquare,
+  FolderKanban,
+  RefreshCw,
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { dashboardApi } from '../api/dashboard.api';
+import { Button } from '../components/common/Button';
+import { Spinner } from '../components/common/Spinner';
+import { StatCard } from '../components/dashboard/StatCard';
+import { DistributionCard } from '../components/dashboard/DistributionCard';
+import { IssueSummaryList } from '../components/dashboard/IssueSummaryList';
+import { ProjectOverviewList } from '../components/dashboard/ProjectOverviewList';
+import { ISSUE_PRIORITIES, ISSUE_STATUSES } from '../utils/constants';
+import { getErrorMessage } from '../utils/formatters';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
+  const [summary, setSummary] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadSummary = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const data = await dashboardApi.getSummary();
+      setSummary(data);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to load dashboard summary'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSummary();
+  }, [loadSummary]);
+
+  const overview = summary?.overview || {
+    totalProjects: 0,
+    activeProjects: 0,
+    totalIssues: 0,
+    assignedIssues: 0,
+    unassignedIssues: 0,
+    overdueIssues: 0,
+    myAssignedIssues: 0,
+  };
+
+  const statusItems = [
+    {
+      key: ISSUE_STATUSES.TODO,
+      label: 'To Do',
+      count: summary?.byStatus?.[ISSUE_STATUSES.TODO] || 0,
+      barClass: 'bg-slate-400',
+    },
+    {
+      key: ISSUE_STATUSES.IN_PROGRESS,
+      label: 'In Progress',
+      count: summary?.byStatus?.[ISSUE_STATUSES.IN_PROGRESS] || 0,
+      barClass: 'bg-indigo-500',
+    },
+    {
+      key: ISSUE_STATUSES.IN_REVIEW,
+      label: 'In Review',
+      count: summary?.byStatus?.[ISSUE_STATUSES.IN_REVIEW] || 0,
+      barClass: 'bg-amber-500',
+    },
+    {
+      key: ISSUE_STATUSES.DONE,
+      label: 'Done',
+      count: summary?.byStatus?.[ISSUE_STATUSES.DONE] || 0,
+      barClass: 'bg-emerald-500',
+    },
+  ];
+
+  const priorityItems = [
+    {
+      key: ISSUE_PRIORITIES.CRITICAL,
+      label: 'Critical',
+      count: summary?.byPriority?.[ISSUE_PRIORITIES.CRITICAL] || 0,
+      barClass: 'bg-red-500',
+    },
+    {
+      key: ISSUE_PRIORITIES.HIGH,
+      label: 'High',
+      count: summary?.byPriority?.[ISSUE_PRIORITIES.HIGH] || 0,
+      barClass: 'bg-amber-500',
+    },
+    {
+      key: ISSUE_PRIORITIES.MEDIUM,
+      label: 'Medium',
+      count: summary?.byPriority?.[ISSUE_PRIORITIES.MEDIUM] || 0,
+      barClass: 'bg-indigo-500',
+    },
+    {
+      key: ISSUE_PRIORITIES.LOW,
+      label: 'Low',
+      count: summary?.byPriority?.[ISSUE_PRIORITIES.LOW] || 0,
+      barClass: 'bg-slate-400',
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold text-slate-900">
-                Welcome, {user?.name}
-              </h1>
-              <p className="text-sm text-slate-500">
-                Authenticated via HttpOnly JWT session · Role:{' '}
-                <span className="font-medium capitalize text-slate-700">{user?.role}</span>
-              </p>
-            </div>
-          </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Welcome, {user?.name}</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Workspace overview across your projects, issue statuses, and priorities.
+          </p>
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/issues"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <CheckSquare className="h-4 w-4" />
+            My Issues
+          </Link>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
             <FolderKanban className="h-4 w-4" />
-            View Projects
+            Projects
           </Link>
         </div>
       </div>
+
+      {isLoading ? (
+        <Spinner label="Loading workspace metrics..." />
+      ) : error ? (
+        <div
+          role="alert"
+          className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 sm:flex-row sm:items-center"
+        >
+          <span>{error}</span>
+          <Button variant="secondary" size="sm" onClick={loadSummary}>
+            <RefreshCw className="h-4 w-4" />
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              title="Total Projects"
+              value={overview.totalProjects}
+              subtitle={`${overview.activeProjects} active`}
+              icon={FolderKanban}
+              tone="indigo"
+            />
+            <StatCard
+              title="Total Issues"
+              value={overview.totalIssues}
+              subtitle={`${overview.assignedIssues} assigned · ${overview.unassignedIssues} unassigned`}
+              icon={Bug}
+              tone="emerald"
+            />
+            <StatCard
+              title="My Assigned"
+              value={overview.myAssignedIssues}
+              subtitle={`${summary?.myTasks?.length || 0} active open tasks`}
+              icon={CheckSquare}
+              tone="amber"
+            />
+            <StatCard
+              title="Overdue Issues"
+              value={overview.overdueIssues}
+              subtitle={overview.overdueIssues > 0 ? 'Needs attention' : 'All on schedule'}
+              icon={AlertTriangle}
+              tone={overview.overdueIssues > 0 ? 'red' : 'emerald'}
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <DistributionCard
+              title="Issue Status Distribution"
+              total={overview.totalIssues}
+              items={statusItems}
+            />
+            <DistributionCard
+              title="Issue Priority Distribution"
+              total={overview.totalIssues}
+              items={priorityItems}
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <IssueSummaryList
+              title="My Tasks"
+              issues={summary?.myTasks || []}
+              emptyText="You have no open tasks assigned right now."
+              footerLink="/issues"
+              footerLabel="View all my issues"
+            />
+            <IssueSummaryList
+              title="Overdue Issues"
+              issues={summary?.overdueIssues || []}
+              emptyText="No overdue issues across your projects."
+              highlightOverdue
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <IssueSummaryList
+              title="Recently Created Issues"
+              issues={summary?.recentIssues || []}
+              emptyText="No issues created yet."
+            />
+            <ProjectOverviewList projects={summary?.projectStats || []} />
+          </div>
+        </>
+      )}
     </div>
   );
 };

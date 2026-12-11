@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { Input } from '../components/common/Input';
+import { PasswordInput } from '../components/common/PasswordInput';
 import { Button } from '../components/common/Button';
 import { getErrorMessage, getFieldErrors } from '../utils/formatters';
 
@@ -101,9 +102,8 @@ export const RegisterPage = () => {
           error={fieldErrors.email}
         />
 
-        <Input
+        <PasswordInput
           name="password"
-          type="password"
           label="Password"
           placeholder="Minimum 8 chars with letter & number"
           autoComplete="new-password"
