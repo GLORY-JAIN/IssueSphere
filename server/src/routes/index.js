@@ -4,6 +4,7 @@ const ApiResponse = require('../utils/ApiResponse');
 const authRoutes = require('./auth.routes');
 const userRoutes = require('./user.routes');
 const projectRoutes = require('./project.routes');
+const issueRoutes = require('./issue.routes');
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.get('/health', (_req, res) => {
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
 router.use('/projects', projectRoutes);
+router.use('/issues', issueRoutes);
 
 module.exports = router;

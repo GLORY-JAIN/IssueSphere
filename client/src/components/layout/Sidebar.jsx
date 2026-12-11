@@ -1,9 +1,10 @@
 import { NavLink } from 'react-router-dom';
-import { FolderKanban, LayoutDashboard, Layers } from 'lucide-react';
+import { CheckSquare, FolderKanban, LayoutDashboard, Layers } from 'lucide-react';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/issues', label: 'My Issues', icon: CheckSquare },
 ];
 
 export const Sidebar = () => {

@@ -1,4 +1,5 @@
 const Project = require('../models/Project');
+const Issue = require('../models/Issue');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const { PROJECT_ROLES } = require('../utils/constants');
@@ -136,6 +137,7 @@ const deleteProject = async (projectId, currentUser) => {
     throw new ApiError(403, 'Only the project owner or system admin can delete this project');
   }
 
+  await Issue.deleteMany({ project: project._id });
   await project.deleteOne();
 };
 
