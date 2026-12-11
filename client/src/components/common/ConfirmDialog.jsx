@@ -11,7 +11,7 @@ export const ConfirmDialog = ({
   isLoading = false,
 }) => (
   <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
-    <p className="text-sm text-slate-600">{message}</p>
+    <p className="text-sm text-[var(--text-secondary)]">{message}</p>
     <div className="mt-6 flex justify-end gap-3">
       <Button variant="secondary" onClick={onClose} disabled={isLoading}>
         Cancel

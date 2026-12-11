@@ -15,7 +15,7 @@ export const PasswordInput = (props) => {
           onClick={() => setShowPassword((prev) => !prev)}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
           aria-pressed={showPassword}
-          className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:text-slate-600 focus:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-[var(--text-muted)] transition hover:text-[var(--text-primary)] focus-visible:text-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
         >
           {showPassword ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />

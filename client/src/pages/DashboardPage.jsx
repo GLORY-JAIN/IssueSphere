@@ -10,7 +10,7 @@ import {
 import { useAuth } from '../hooks/useAuth';
 import { dashboardApi } from '../api/dashboard.api';
 import { Button } from '../components/common/Button';
-import { Spinner } from '../components/common/Spinner';
+import { SkeletonCard, SkeletonList } from '../components/common/Skeleton';
 import { StatCard } from '../components/dashboard/StatCard';
 import { DistributionCard } from '../components/dashboard/DistributionCard';
 import { IssueSummaryList } from '../components/dashboard/IssueSummaryList';
@@ -109,8 +109,8 @@ export const DashboardPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome, {user?.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Welcome, {user?.name}</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Workspace overview across your projects, issue statuses, and priorities.
           </p>
         </div>
@@ -118,14 +118,14 @@ export const DashboardPage = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/issues"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
           >
             <CheckSquare className="h-4 w-4" />
             My Issues
           </Link>
           <Link
             to="/projects"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-violet-600/25 hover:from-violet-500 hover:to-purple-500"
           >
             <FolderKanban className="h-4 w-4" />
             Projects
@@ -134,11 +134,22 @@ export const DashboardPage = () => {
       </div>
 
       {isLoading ? (
-        <Spinner label="Loading workspace metrics..." />
+        <div className="space-y-6" role="status" aria-label="Loading workspace metrics">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <SkeletonList rows={4} />
+            <SkeletonList rows={4} />
+          </div>
+        </div>
       ) : error ? (
         <div
           role="alert"
-          className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 sm:flex-row sm:items-center"
+          className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-600 dark:text-rose-300 sm:flex-row sm:items-center"
         >
           <span>{error}</span>
           <Button variant="secondary" size="sm" onClick={loadSummary}>

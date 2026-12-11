@@ -1,57 +1,72 @@
-import { Link, NavLink } from 'react-router-dom';
-import { Layers, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Layers, LogOut, Menu, Search } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { Button } from '../common/Button';
 import { Avatar } from '../common/Avatar';
+import { ThemeToggle } from '../common/ThemeToggle';
 
-const mobileLinks = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/projects', label: 'Projects' },
-  { to: '/issues', label: 'My Issues' },
-];
-
-export const Navbar = () => {
+export const Navbar = ({ onOpenSearch, onOpenMobileMenu }) => {
   const { user, logout } = useAuth();
 
   return (
-    <header className="flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2 sm:px-6">
-      <div className="flex items-center gap-3 md:hidden">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 px-4 backdrop-blur-md sm:px-6">
+      <div className="flex items-center gap-2.5 md:hidden">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Open navigation menu"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <Menu className="h-4 w-4" />
+        </button>
         <Link to="/dashboard" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-purple-600 text-white">
             <Layers className="h-4 w-4" />
           </div>
-          <span className="font-bold text-slate-900">IssueSphere</span>
+          <span className="font-bold text-[var(--text-primary)]">IssueSphere</span>
         </Link>
-        <nav className="flex items-center gap-1" aria-label="Mobile navigation">
-          {mobileLinks.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `rounded-md px-2 py-1 text-xs font-medium transition ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
       </div>
 
-      <div className="hidden md:block" />
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        aria-label="Open command search"
+        className="hidden max-w-md flex-1 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-muted)] transition hover:border-violet-500/40 hover:text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 sm:flex"
+      >
+        <span className="flex items-center gap-2">
+          <Search className="h-4 w-4" />
+          <span>Search projects or issues...</span>
+        </span>
+        <kbd className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+          Ctrl K
+        </kbd>
+      </button>
 
-      <div className="flex items-center gap-3">
-        <Avatar name={user?.name} size="sm" />
-        <div className="hidden text-right sm:block">
-          <p className="text-sm font-medium leading-tight text-slate-900">{user?.name}</p>
-          <p className="text-xs text-slate-500">{user?.email}</p>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Search workspace"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] sm:hidden"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
+        <ThemeToggle />
+
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Avatar name={user?.name} size="sm" />
+          <div className="text-right">
+            <p className="text-sm font-medium leading-tight text-[var(--text-primary)]">
+              {user?.name}
+            </p>
+            <p className="text-xs text-[var(--text-muted)]">{user?.email}</p>
+          </div>
         </div>
+
         <Button variant="secondary" size="sm" onClick={logout}>
           <LogOut className="h-4 w-4" />
-          Logout
+          <span className="hidden sm:inline">Logout</span>
         </Button>
       </div>
     </header>

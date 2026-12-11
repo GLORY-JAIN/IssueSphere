@@ -75,7 +75,10 @@ export const RegisterPage = () => {
     <AuthLayout title="Create your account" subtitle="Get started with IssueSphere">
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {serverError && (
-          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-600 dark:text-rose-300"
+          >
             {serverError}
           </div>
         )}
@@ -117,9 +120,12 @@ export const RegisterPage = () => {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <Link
+          to="/login"
+          className="font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400 dark:hover:text-violet-300"
+        >
           Sign in
         </Link>
       </p>
