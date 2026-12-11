@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../App';
 import { authApi } from '../api/auth.api';
+import { dashboardApi } from '../api/dashboard.api';
 
 vi.mock('../api/auth.api', () => ({
   authApi: {
@@ -12,6 +13,12 @@ vi.mock('../api/auth.api', () => ({
     login: vi.fn(),
     register: vi.fn(),
     logout: vi.fn(),
+  },
+}));
+
+vi.mock('../api/dashboard.api', () => ({
+  dashboardApi: {
+    getSummary: vi.fn(),
   },
 }));
 
@@ -27,6 +34,23 @@ const renderAppAt = (initialRoute = '/login') =>
 describe('Frontend Authentication Workflows', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    dashboardApi.getSummary.mockResolvedValue({
+      overview: {
+        totalProjects: 0,
+        activeProjects: 0,
+        totalIssues: 0,
+        assignedIssues: 0,
+        unassignedIssues: 0,
+        overdueIssues: 0,
+        myAssignedIssues: 0,
+      },
+      byStatus: { todo: 0, in_progress: 0, in_review: 0, done: 0 },
+      byPriority: { low: 0, medium: 0, high: 0, critical: 0 },
+      recentIssues: [],
+      myTasks: [],
+      overdueIssues: [],
+      projectStats: [],
+    });
   });
 
   it('redirects unauthenticated users from protected /dashboard to /login', async () => {

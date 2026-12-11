@@ -6,6 +6,7 @@ export const Input = ({
   ...props
 }) => {
   const inputId = id || props.name;
+  const errorId = error && inputId ? `${inputId}-error` : undefined;
 
   return (
     <div className="space-y-1">
@@ -16,6 +17,8 @@ export const Input = ({
       )}
       <input
         id={inputId}
+        aria-invalid={Boolean(error)}
+        aria-describedby={errorId}
         className={`block w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
           error
             ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
@@ -23,7 +26,11 @@ export const Input = ({
         } ${className}`}
         {...props}
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && (
+        <p id={errorId} className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 };
