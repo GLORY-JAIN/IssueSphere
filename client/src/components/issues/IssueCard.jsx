@@ -50,7 +50,7 @@ export const IssueCard = ({ issue, onStatusChange }) => {
             aria-label={`Change status for ${issue.issueKey}`}
             value={issue.status}
             onChange={(e) => onStatusChange(issue.id, e.target.value)}
-            className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="shrink-0 whitespace-nowrap rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
           >
             {ISSUE_STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
