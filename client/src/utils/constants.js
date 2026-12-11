@@ -8,3 +8,14 @@ export const PROJECT_ROLES = Object.freeze({
   LEAD: 'lead',
   MEMBER: 'member',
 });
+
+export const PROJECT_STATUSES = Object.freeze({
+  ACTIVE: 'active',
+  ARCHIVED: 'archived',
+});
+
+export const PROJECT_ROLE_LABELS = Object.freeze({
+  owner: 'Owner',
+  lead: 'Lead',
+  member: 'Member',
+});

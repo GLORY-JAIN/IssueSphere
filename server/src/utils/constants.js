@@ -9,10 +9,16 @@ const PROJECT_ROLES = Object.freeze({
   MEMBER: 'member',
 });
 
+const PROJECT_STATUSES = Object.freeze({
+  ACTIVE: 'active',
+  ARCHIVED: 'archived',
+});
+
 const AUTH_COOKIE_NAME = 'issuesphere_token';
 
 module.exports = {
   SYSTEM_ROLES,
   PROJECT_ROLES,
+  PROJECT_STATUSES,
   AUTH_COOKIE_NAME,
 };
