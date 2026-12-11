@@ -57,14 +57,31 @@ const issueSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    resolvedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
   }
 );
 
+issueSchema.pre('save', function syncResolvedAt(next) {
+  if (this.status === ISSUE_STATUSES.DONE) {
+    if (!this.resolvedAt) {
+      this.resolvedAt = new Date();
+    }
+  } else if (this.resolvedAt) {
+    this.resolvedAt = null;
+  }
+  next();
+});
+
 issueSchema.index({ project: 1, status: 1 });
 issueSchema.index({ project: 1, priority: 1 });
+issueSchema.index({ project: 1, resolvedAt: 1 });
+issueSchema.index({ project: 1, updatedAt: -1 });
 issueSchema.index({ assignee: 1, status: 1 });
 issueSchema.index({ createdAt: -1 });
 

@@ -3,6 +3,7 @@ const Issue = require('../models/Issue');
 const Project = require('../models/Project');
 const ApiError = require('../utils/ApiError');
 const { ISSUE_PRIORITIES, PROJECT_STATUSES } = require('../utils/constants');
+const { recordActivity } = require('./activity.service');
 const {
   extractId,
   isSystemAdmin,
@@ -57,6 +58,7 @@ const serializeIssue = (issue) => ({
   reporter: serializeUserRef(issue.reporter),
   assignee: serializeUserRef(issue.assignee),
   dueDate: issue.dueDate,
+  resolvedAt: issue.resolvedAt || null,
   createdAt: issue.createdAt,
   updatedAt: issue.updatedAt,
 });
@@ -184,6 +186,16 @@ const createIssue = async (projectId, payload, currentUser) => {
   });
 
   await issue.populate(POPULATE_FIELDS);
+
+  await recordActivity({
+    project: project._id,
+    issue: issue._id,
+    actor: currentUser._id,
+    action: 'issue.created',
+    summary: `Created ${issue.issueKey}: ${issue.title}`,
+    metadata: { issueKey: issue.issueKey, priority: issue.priority, status: issue.status },
+  });
+
   return serializeIssue(issue);
 };
 
@@ -238,15 +250,78 @@ const updateIssue = async (issueId, updates, currentUser) => {
     assertValidAssignee(project, updates.assignee);
   }
 
+  const prevStatus = issue.status;
+  const prevPriority = issue.priority;
+  const prevAssigneeId = extractId(issue.assignee);
+
   const editableFields = ['title', 'description', 'type', 'status', 'priority', 'assignee', 'dueDate'];
+  let hasChanged = false;
   for (const field of editableFields) {
     if (updates[field] !== undefined) {
       issue[field] = updates[field];
+      hasChanged = true;
     }
   }
 
   await issue.save();
   await issue.populate(POPULATE_FIELDS);
+
+  const nextAssigneeId = extractId(issue.assignee);
+  const events = [];
+  if (updates.status !== undefined && updates.status !== prevStatus) {
+    events.push(
+      recordActivity({
+        project: project._id,
+        issue: issue._id,
+        actor: currentUser._id,
+        action: 'issue.status_changed',
+        summary: `Moved ${issue.issueKey} from ${prevStatus} to ${issue.status}`,
+        metadata: { issueKey: issue.issueKey, from: prevStatus, to: issue.status },
+      })
+    );
+  }
+  if (updates.priority !== undefined && updates.priority !== prevPriority) {
+    events.push(
+      recordActivity({
+        project: project._id,
+        issue: issue._id,
+        actor: currentUser._id,
+        action: 'issue.priority_changed',
+        summary: `Changed ${issue.issueKey} priority to ${issue.priority}`,
+        metadata: { issueKey: issue.issueKey, from: prevPriority, to: issue.priority },
+      })
+    );
+  }
+  if (updates.assignee !== undefined && nextAssigneeId !== prevAssigneeId) {
+    events.push(
+      recordActivity({
+        project: project._id,
+        issue: issue._id,
+        actor: currentUser._id,
+        action: 'issue.assigned',
+        summary: issue.assignee
+          ? `Assigned ${issue.issueKey} to ${issue.assignee.name}`
+          : `Unassigned ${issue.issueKey}`,
+        metadata: { issueKey: issue.issueKey, assigneeName: issue.assignee?.name || null },
+      })
+    );
+  }
+  if (events.length === 0 && hasChanged) {
+    events.push(
+      recordActivity({
+        project: project._id,
+        issue: issue._id,
+        actor: currentUser._id,
+        action: 'issue.updated',
+        summary: `Updated ${issue.issueKey}: ${issue.title}`,
+        metadata: { issueKey: issue.issueKey },
+      })
+    );
+  }
+  if (events.length > 0) {
+    await Promise.all(events);
+  }
+
   return serializeIssue(issue);
 };
 
@@ -259,6 +334,15 @@ const deleteIssue = async (issueId, currentUser) => {
       'Only the issue reporter, project owner, lead, or system admin can delete this issue'
     );
   }
+
+  await recordActivity({
+    project: project._id,
+    issue: null,
+    actor: currentUser._id,
+    action: 'issue.deleted',
+    summary: `Deleted ${issue.issueKey}: ${issue.title}`,
+    metadata: { issueKey: issue.issueKey },
+  });
 
   await issue.deleteOne();
 };
