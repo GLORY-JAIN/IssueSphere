@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { CheckSquare, FolderKanban, LayoutDashboard, Layers } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -8,6 +9,8 @@ const navItems = [
 ];
 
 export const Sidebar = () => {
+  const { user } = useAuth();
+
   return (
     <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white md:flex md:flex-col">
       <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-5">
@@ -35,6 +38,12 @@ export const Sidebar = () => {
           </NavLink>
         ))}
       </nav>
+
+      {user && (
+        <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
+          Signed in as <span className="font-medium capitalize text-slate-700">{user.role}</span>
+        </div>
+      )}
     </aside>
   );
 };
