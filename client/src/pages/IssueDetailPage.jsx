@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calendar, FolderKanban, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { issueApi } from '../api/issue.api';
 import { projectApi } from '../api/project.api';
 import { useAuth } from '../hooks/useAuth';
 import { Avatar } from '../components/common/Avatar';
+import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Select } from '../components/common/Select';
-import { Spinner } from '../components/common/Spinner';
+import { SkeletonCard, SkeletonList } from '../components/common/Skeleton';
+import { AlertBanner } from '../components/common/AlertBanner';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
-import { IssuePriorityBadge, IssueStatusBadge, IssueTypeBadge } from '../components/issues/IssueBadges';
+import {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  IssueTypeBadge,
+} from '../components/issues/IssueBadges';
 import { IssueFormModal } from '../components/issues/IssueFormModal';
 import {
   ISSUE_PRIORITY_OPTIONS,
@@ -17,7 +23,7 @@ import {
   PROJECT_ROLES,
   SYSTEM_ROLES,
 } from '../utils/constants';
-import { formatDate, getErrorMessage } from '../utils/formatters';
+import { formatDate, getErrorMessage, isIssueOverdue } from '../utils/formatters';
 
 export const IssueDetailPage = () => {
   const { issueId } = useParams();
@@ -28,6 +34,7 @@ export const IssueDetailPage = () => {
   const [project, setProject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -56,9 +63,11 @@ export const IssueDetailPage = () => {
 
   const handleQuickUpdate = async (patch) => {
     setError('');
+    setFeedback('');
     try {
       const updated = await issueApi.updateIssue(issueId, patch);
       setIssue(updated);
+      setFeedback(`Updated ${updated.issueKey}.`);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to update issue'));
     }
@@ -79,7 +88,12 @@ export const IssueDetailPage = () => {
   };
 
   if (isLoading) {
-    return <Spinner label="Loading issue details..." />;
+    return (
+      <div className="space-y-6" role="status" aria-label="Loading issue details">
+        <SkeletonCard />
+        <SkeletonList rows={4} />
+      </div>
+    );
   }
 
   if (error && !issue) {
@@ -87,14 +101,16 @@ export const IssueDetailPage = () => {
       <div className="space-y-4">
         <Link
           to="/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-500"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Projects
         </Link>
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
+        <AlertBanner tone="error" message={error} />
+        <Button variant="secondary" size="sm" onClick={loadData}>
+          <RefreshCw className="h-4 w-4" />
+          Retry
+        </Button>
       </div>
     );
   }
@@ -106,13 +122,14 @@ export const IssueDetailPage = () => {
     issue?.reporter?.id === user?.id;
 
   const members = project?.members || [];
+  const overdue = isIssueOverdue(issue);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           to={issue.project?.id ? `/projects/${issue.project.id}` : '/projects'}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition hover:text-violet-500"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to {issue.project?.name || 'Project'}
@@ -132,35 +149,37 @@ export const IssueDetailPage = () => {
         </div>
       </div>
 
-      {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      <AlertBanner tone="error" message={error} onDismiss={() => setError('')} />
+      <AlertBanner tone="success" message={feedback} onDismiss={() => setFeedback('')} />
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-700">
+            <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono text-xs font-semibold text-violet-600 dark:text-violet-300">
               {issue.issueKey}
             </span>
             <IssueTypeBadge type={issue.type} />
             <IssueStatusBadge status={issue.status} />
             <IssuePriorityBadge priority={issue.priority} />
+            {overdue && <Badge tone="red">Overdue</Badge>}
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">{issue.title}</h1>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            {issue.title}
+          </h1>
 
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <h2 className="text-sm font-semibold text-slate-700">Description</h2>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
-              {issue.description || 'No description provided.'}
-            </p>
+          <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Description</h2>
+            <div className="mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/50 p-4">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
+                {issue.description || 'No description provided.'}
+              </p>
+            </div>
           </div>
         </div>
 
-        <aside className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+        <aside className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+          <h2 className="text-xs font-semibold tracking-wider text-[var(--text-muted)] uppercase">
             Issue Details
           </h2>
 
@@ -194,31 +213,52 @@ export const IssueDetailPage = () => {
             ]}
           />
 
-          <div className="space-y-3 border-t border-slate-100 pt-4 text-sm">
+          <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4 text-sm">
+            {issue.project && (
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-muted)]">Project</span>
+                <Link
+                  to={`/projects/${issue.project.id}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-violet-600 hover:text-violet-500 dark:text-violet-400"
+                >
+                  <FolderKanban className="h-3.5 w-3.5" />
+                  {issue.project.name}
+                </Link>
+              </div>
+            )}
+
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Reporter</span>
+              <span className="text-[var(--text-muted)]">Reporter</span>
               <div className="flex items-center gap-2">
                 <Avatar name={issue.reporter?.name} size="sm" />
-                <span className="font-medium text-slate-800">{issue.reporter?.name}</span>
+                <span className="font-medium text-[var(--text-primary)]">
+                  {issue.reporter?.name}
+                </span>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Due date</span>
-              <span className="inline-flex items-center gap-1 text-slate-700">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+              <span className="text-[var(--text-muted)]">Due date</span>
+              <span
+                className={`inline-flex items-center gap-1 ${
+                  overdue
+                    ? 'font-medium text-rose-500 dark:text-rose-400'
+                    : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                <Calendar className="h-3.5 w-3.5" />
                 {formatDate(issue.dueDate)}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Created</span>
-              <span className="text-slate-700">{formatDate(issue.createdAt)}</span>
+              <span className="text-[var(--text-muted)]">Created</span>
+              <span className="text-[var(--text-secondary)]">{formatDate(issue.createdAt)}</span>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Updated</span>
-              <span className="text-slate-700">{formatDate(issue.updatedAt)}</span>
+              <span className="text-[var(--text-muted)]">Updated</span>
+              <span className="text-[var(--text-secondary)]">{formatDate(issue.updatedAt)}</span>
             </div>
           </div>
         </aside>

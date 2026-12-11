@@ -68,18 +68,20 @@ describe('Frontend Projects & Role Workflows', () => {
 
   it('lists projects and creates a new project via modal', async () => {
     const user = userEvent.setup();
-    projectApi.getProjects.mockResolvedValueOnce([
-      {
-        id: 'p1',
-        name: 'Existing Project',
-        key: 'EXS',
-        description: 'Already here',
-        status: 'active',
-        members: [{ user: ownerUser, role: 'owner' }],
-        currentUserRole: 'owner',
-        updatedAt: '2026-12-11T00:00:00.000Z',
-      },
-    ]);
+    const existingProject = {
+      id: 'p1',
+      name: 'Existing Project',
+      key: 'EXS',
+      description: 'Already here',
+      status: 'active',
+      issueStats: { total: 4, todo: 1, inProgress: 1, inReview: 0, done: 2, open: 2 },
+      members: [{ user: ownerUser, role: 'owner' }],
+      currentUserRole: 'owner',
+      updatedAt: '2026-12-11T00:00:00.000Z',
+    };
+
+    projectApi.getProjects.mockResolvedValueOnce([existingProject]);
+    projectApi.getProjects.mockResolvedValueOnce([existingProject]);
 
     projectApi.createProject.mockResolvedValueOnce({
       id: 'p2',
@@ -95,6 +97,10 @@ describe('Frontend Projects & Role Workflows', () => {
     renderAt('/projects');
 
     expect(await screen.findByText('Existing Project')).toBeInTheDocument();
+    expect(screen.getByText('2/4')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/sort projects/i), 'name_asc');
+    expect(projectApi.getProjects).toHaveBeenLastCalledWith({ sort: 'name_asc' });
 
     await user.click(screen.getByRole('button', { name: /new project/i }));
     await user.type(screen.getByLabelText(/project name/i), 'IssueSphere API');

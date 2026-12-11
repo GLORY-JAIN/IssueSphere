@@ -14,7 +14,7 @@ const TYPE_TONES = {
 
 const STATUS_TONES = {
   todo: 'slate',
-  in_progress: 'indigo',
+  in_progress: 'cyan',
   in_review: 'amber',
   done: 'emerald',
 };

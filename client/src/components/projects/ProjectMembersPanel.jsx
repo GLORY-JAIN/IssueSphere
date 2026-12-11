@@ -5,6 +5,7 @@ import { Badge } from '../common/Badge';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
+import { AlertBanner } from '../common/AlertBanner';
 import { PROJECT_ROLES, PROJECT_ROLE_LABELS } from '../../utils/constants';
 import { getErrorMessage } from '../../utils/formatters';
 
@@ -25,6 +26,7 @@ export const ProjectMembersPanel = ({
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(PROJECT_ROLES.MEMBER);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [isAdding, setIsAdding] = useState(false);
   const [removingId, setRemovingId] = useState(null);
 
@@ -37,8 +39,10 @@ export const ProjectMembersPanel = ({
 
     setIsAdding(true);
     setError('');
+    setSuccessMessage('');
     try {
       await onAddMember({ email: email.trim().toLowerCase(), role });
+      setSuccessMessage(`Added ${email.trim().toLowerCase()} as ${role}.`);
       setEmail('');
       setRole(PROJECT_ROLES.MEMBER);
     } catch (err) {
@@ -48,11 +52,13 @@ export const ProjectMembersPanel = ({
     }
   };
 
-  const handleRemove = async (userId) => {
+  const handleRemove = async (userId, name) => {
     setRemovingId(userId);
     setError('');
+    setSuccessMessage('');
     try {
       await onRemoveMember(userId);
+      setSuccessMessage(`Removed ${name} from the project.`);
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to remove member'));
     } finally {
@@ -70,25 +76,35 @@ export const ProjectMembersPanel = ({
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between">
+    <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Project Members</h2>
-          <p className="text-sm text-slate-500">
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">Project Members</h2>
+          <p className="text-sm text-[var(--text-secondary)]">
             Team members who can access and collaborate on this project.
           </p>
         </div>
         <Badge tone="slate">{project.members?.length || 0} total</Badge>
       </div>
 
-      {error && (
-        <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+      <AlertBanner
+        tone="error"
+        message={error}
+        onDismiss={() => setError('')}
+        className="mt-4"
+      />
+      <AlertBanner
+        tone="success"
+        message={successMessage}
+        onDismiss={() => setSuccessMessage('')}
+        className="mt-4"
+      />
 
       {canManage && (
-        <form onSubmit={handleAdd} className="mt-5 grid gap-3 sm:grid-cols-[1fr_150px_auto] sm:items-end">
+        <form
+          onSubmit={handleAdd}
+          className="mt-5 grid gap-3 sm:grid-cols-[1fr_150px_auto] sm:items-end"
+        >
           <Input
             name="memberEmail"
             type="email"
@@ -117,7 +133,7 @@ export const ProjectMembersPanel = ({
         </form>
       )}
 
-      <ul className="mt-6 divide-y divide-slate-100">
+      <ul className="mt-6 divide-y divide-[var(--border-subtle)]">
         {(project.members || []).map((member) => {
           const memberUser = member.user;
           return (
@@ -125,8 +141,10 @@ export const ProjectMembersPanel = ({
               <div className="flex min-w-0 items-center gap-3">
                 <Avatar name={memberUser.name} size="sm" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-900">{memberUser.name}</p>
-                  <p className="truncate text-xs text-slate-500">{memberUser.email}</p>
+                  <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                    {memberUser.name}
+                  </p>
+                  <p className="truncate text-xs text-[var(--text-muted)]">{memberUser.email}</p>
                 </div>
               </div>
 
@@ -137,10 +155,10 @@ export const ProjectMembersPanel = ({
                 {canRemoveTarget(member) && (
                   <button
                     type="button"
-                    onClick={() => handleRemove(memberUser.id)}
+                    onClick={() => handleRemove(memberUser.id, memberUser.name)}
                     disabled={removingId === memberUser.id}
                     aria-label={`Remove ${memberUser.name}`}
-                    className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

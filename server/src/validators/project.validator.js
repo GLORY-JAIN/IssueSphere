@@ -17,6 +17,7 @@ const listProjectsQuerySchema = z.object({
   query: z.object({
     status: z.enum(Object.values(PROJECT_STATUSES)).optional(),
     search: z.string().trim().max(100).optional(),
+    sort: z.enum(['updated', 'newest', 'name_asc']).optional().default('updated'),
   }),
 });
 

@@ -156,4 +156,35 @@ describe('Frontend Issue Management Workflows', () => {
     await user.selectOptions(screen.getByLabelText(/^priority$/i), 'critical');
     expect(issueApi.updateIssue).toHaveBeenCalledWith('i1', { priority: 'critical' });
   });
+
+  it('renders MyIssuesPage, filters by status, and updates issue status inline', async () => {
+    const user = userEvent.setup();
+    issueApi.getMyIssues
+      .mockResolvedValueOnce({
+        issues: [sampleIssue],
+        meta: { page: 1, totalPages: 1, total: 1 },
+      })
+      .mockResolvedValueOnce({
+        issues: [],
+        meta: { page: 1, totalPages: 1, total: 0 },
+      });
+    issueApi.updateIssue.mockResolvedValueOnce({ ...sampleIssue, status: 'done' });
+
+    renderAt('/issues');
+
+    expect(await screen.findByRole('heading', { name: 'My Issues' })).toBeInTheDocument();
+    expect(await screen.findByText('ISS-1')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Status for ISS-1'), 'done');
+    expect(issueApi.updateIssue).toHaveBeenCalledWith('i1', { status: 'done' });
+    expect(await screen.findByText('Updated ISS-1 status.')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText(/filter by status/i), 'in_progress');
+    expect(issueApi.getMyIssues).toHaveBeenLastCalledWith({
+      page: 1,
+      limit: 20,
+      sort: 'newest',
+      status: 'in_progress',
+    });
+  });
 });

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { issueApi } from '../api/issue.api';
 import { useDebounce } from '../hooks/useDebounce';
+import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
-import { Spinner } from '../components/common/Spinner';
+import { SkeletonTable } from '../components/common/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
+import { AlertBanner } from '../components/common/AlertBanner';
 import { IssueFilters } from '../components/issues/IssueFilters';
 import { IssueTable } from '../components/issues/IssueTable';
 import { getErrorMessage } from '../utils/formatters';
@@ -25,6 +27,7 @@ export const MyIssuesPage = () => {
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
 
   const debouncedSearch = useDebounce(filters.search, 250);
 
@@ -57,9 +60,12 @@ export const MyIssuesPage = () => {
   }, [loadMyIssues]);
 
   const handleStatusChange = async (issueId, status) => {
+    setError('');
+    setFeedback('');
     try {
       const updated = await issueApi.updateIssue(issueId, { status });
       setIssues((prev) => prev.map((item) => (item.id === issueId ? updated : item)));
+      setFeedback(`Updated ${updated.issueKey} status.`);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to update issue status'));
     }
@@ -67,11 +73,16 @@ export const MyIssuesPage = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">My Issues</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          All issues currently assigned to you across active and archived projects.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            My Issues
+          </h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            All issues currently assigned to you across active and archived projects.
+          </p>
+        </div>
+        <Badge tone="indigo">{meta.total ?? issues.length} assigned</Badge>
       </div>
 
       <IssueFilters
@@ -87,14 +98,23 @@ export const MyIssuesPage = () => {
         showAssigneeFilter={false}
       />
 
+      <AlertBanner tone="success" message={feedback} onDismiss={() => setFeedback('')} />
+
       {error && (
-        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-600 dark:text-rose-300 sm:flex-row sm:items-center"
+        >
+          <span>{error}</span>
+          <Button variant="secondary" size="sm" onClick={loadMyIssues}>
+            <RefreshCw className="h-4 w-4" />
+            Retry
+          </Button>
         </div>
       )}
 
       {isLoading ? (
-        <Spinner label="Loading assigned issues..." />
+        <SkeletonTable rows={5} />
       ) : issues.length === 0 ? (
         <EmptyState
           icon={CheckCircle2}
@@ -106,7 +126,7 @@ export const MyIssuesPage = () => {
       )}
 
       {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-2 text-sm text-slate-600">
+        <div className="flex items-center justify-between pt-2 text-sm text-[var(--text-secondary)]">
           <span>
             Page {meta.page} of {meta.totalPages}
           </span>
